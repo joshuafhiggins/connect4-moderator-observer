@@ -6,6 +6,15 @@ import type { BoardState } from "@/lib/protocol";
 import { CHIP_DROP_SOUND_PATHS } from "@/lib/sfx";
 const CHIP_DROP_ANIMATION_MS = 450;
 
+// Players with "Bram" in their name get chips showing a photo tinted with their color.
+const isBram = (name?: string) => !!name && /bram/i.test(name);
+const BRAM_CHIP_STYLE: CSSProperties = {
+  backgroundImage: "url(/bram.jpg)",
+  backgroundSize: "cover",
+  backgroundPosition: "center",
+  backgroundBlendMode: "luminosity",
+};
+
 interface BoardProps {
   board: BoardState;
   onColumnClick?: (column: number) => void;
@@ -26,6 +35,9 @@ export default function Board({
   currentTurnColor,
 }: BoardProps) {
   const [hoveredCol, setHoveredCol] = useState<number | null>(null);
+  const bramColors = { 1: isBram(player1), 2: isBram(player2) };
+  const legendDotStyle = (color: 1 | 2) =>
+    bramColors[color] ? BRAM_CHIP_STYLE : undefined;
   const [animatingMove, setAnimatingMove] = useState<{
     column: number;
     row: number;
@@ -111,9 +123,15 @@ export default function Board({
             }`}
           >
             {currentTurnColor === 1 ? (
-              <div className="w-3.5 h-3.5 rounded-full bg-red-500 shrink-0 animate-pulse" />
+              <div
+                className="w-3.5 h-3.5 rounded-full bg-red-500 shrink-0 animate-pulse"
+                style={legendDotStyle(1)}
+              />
             ) : (
-              <div className="w-3.5 h-3.5 rounded-full bg-red-500 shrink-0" />
+              <div
+                className="w-3.5 h-3.5 rounded-full bg-red-500 shrink-0"
+                style={legendDotStyle(1)}
+              />
             )}
             <span className="font-medium">{player1}</span>
           </div>
@@ -126,9 +144,15 @@ export default function Board({
             }`}
           >
             {currentTurnColor === 2 ? (
-              <div className="w-3.5 h-3.5 rounded-full bg-yellow-400 shrink-0 animate-pulse" />
+              <div
+                className="w-3.5 h-3.5 rounded-full bg-yellow-400 shrink-0 animate-pulse"
+                style={legendDotStyle(2)}
+              />
             ) : (
-              <div className="w-3.5 h-3.5 rounded-full bg-yellow-400 shrink-0" />
+              <div
+                className="w-3.5 h-3.5 rounded-full bg-yellow-400 shrink-0"
+                style={legendDotStyle(2)}
+              />
             )}
             <span className="font-medium">{player2}</span>
           </div>
@@ -197,6 +221,7 @@ export default function Board({
                         } ${isAnimatingDrop ? "chip-drop" : ""}`}
                         style={
                           {
+                            ...(bramColors[cell] ? BRAM_CHIP_STYLE : null),
                             "--chip-drop-distance": `-${dropDistance}`,
                             "--chip-scale": chipScale,
                             transform: isAnimatingDrop
@@ -228,8 +253,8 @@ export default function Board({
 
       <style jsx>{`
         .chip-drop {
-          animation: chip-drop ${CHIP_DROP_ANIMATION_MS}ms cubic-bezier(0.22, 1, 0.36, 1)
-            forwards;
+          animation: chip-drop ${CHIP_DROP_ANIMATION_MS}ms
+            cubic-bezier(0.22, 1, 0.36, 1) forwards;
           will-change: transform;
         }
 
